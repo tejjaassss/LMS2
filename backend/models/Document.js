@@ -8,7 +8,8 @@ const DocumentSchema = new mongoose.Schema({
     client: { type: mongoose.Schema.Types.ObjectId, ref: 'Client', required: true },
     uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     description: { type: String },
-    path: { type: String, required: true }
+    path: { type: String, required: true },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }
 }, { timestamps: true })
 
 export default mongoose.model('Document', DocumentSchema)

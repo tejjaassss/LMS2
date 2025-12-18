@@ -2,14 +2,13 @@ import React, { useEffect, useState } from 'react'
 import api from '../services/api'
 import StatusBadge from '../components/StatusBadge'
 import SimpleModal from '../components/SimpleModal'
-import DocumentViewer from '../components/DocumentViewer'
 
 export default function Cases() {
   const [cases, setCases] = useState([])
   const [clients, setClients] = useState([])
   const [form, setForm] = useState({ title: '', description: '', status: 'open', client: '' })
-  const [selectedCase, setSelectedCase] = useState(null)
-  const [showDocuments, setShowDocuments] = useState(false)
+  const [showClientModal, setShowClientModal] = useState(false)
+  const [newClient, setNewClient] = useState({ name: '', email: '', phone: '' })
 
   async function load() {
     const [resCases, resClients] = await Promise.all([
@@ -28,6 +27,35 @@ export default function Cases() {
     setForm({ title: '', description: '', status: 'open', client: '' })
     load()
     window.dispatchEvent(new Event('refreshDashboard'))
+  }
+
+  async function handleAddClient(e) {
+    e.preventDefault()
+    try {
+      const response = await api.post('/clients', newClient)
+      const createdClient = response.data
+
+      // Refresh clients list
+      const resClients = await api.get('/clients')
+      setClients(resClients.data)
+
+      // Auto-select the newly created client
+      setForm({ ...form, client: createdClient._id })
+
+      // Close modal and reset form
+      setShowClientModal(false)
+      setNewClient({ name: '', email: '', phone: '' })
+    } catch (err) {
+      alert('Failed to create client')
+    }
+  }
+
+  function handleClientSelect(value) {
+    if (value === 'ADD_NEW') {
+      setShowClientModal(true)
+    } else {
+      setForm({ ...form, client: value })
+    }
   }
 
   async function remove(id) {
@@ -59,17 +87,6 @@ export default function Cases() {
     }
   }
 
-  async function remove(id) {
-    if (!confirm('Do you want to delete this case permanently?')) return
-    try {
-      await api.delete(`/cases/${id}`)
-      load()
-      window.dispatchEvent(new Event('refreshDashboard'))
-    } catch (err) {
-      alert('Failed to delete case')
-    }
-  }
-
   return (
     <div>
       <div className="panel-header">
@@ -82,8 +99,9 @@ export default function Cases() {
       <div id="add-case" className="card">
         <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <input placeholder="Title" required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} />
-          <select value={form.client} onChange={e => setForm({ ...form, client: e.target.value })}>
+          <select value={form.client} onChange={e => handleClientSelect(e.target.value)}>
             <option value="">Select Client</option>
+            <option value="ADD_NEW" style={{ fontWeight: 'bold', color: '#3b82f6' }}>+ Add New Client</option>
             {clients.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
           </select>
           <textarea placeholder="Description" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} style={{ gridColumn: '1 / -1' }} />
@@ -101,15 +119,7 @@ export default function Cases() {
           <tbody>
             {cases.map(cs => (
               <tr key={cs._id}>
-                <td>
-                  <strong
-                    onClick={() => setSelectedCase(cs)}
-                    style={{ cursor: 'pointer', color: '#2563eb' }}
-                  >
-                    {cs.title}
-                  </strong>
-                  <div className="muted">{cs.description?.slice(0, 80)}</div>
-                </td>
+                <td><strong>{cs.title}</strong><div className="muted">{cs.description?.slice(0, 80)}</div></td>
                 <td>{cs.client?.name || '—'}</td>
                 <td><StatusBadge status={cs.status} /></td>
                 <td>
@@ -147,55 +157,33 @@ export default function Cases() {
         </table>
       </div>
 
-      {/* Case Detail Modal */}
-      <SimpleModal
-        open={!!selectedCase && !showDocuments}
-        title={selectedCase?.title || ''}
-        onClose={() => setSelectedCase(null)}
-      >
-        {selectedCase && (
-          <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
-            <div style={{ marginBottom: 16 }}>
-              <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
-                <div style={{ flex: 1 }}>
-                  <div className="muted" style={{ fontSize: 12, marginBottom: 4 }}>Client</div>
-                  <strong>{selectedCase.client?.name || 'N/A'}</strong>
-                </div>
-                <div>
-                  <div className="muted" style={{ fontSize: 12, marginBottom: 4 }}>Status</div>
-                  <StatusBadge status={selectedCase.status} />
-                </div>
-              </div>
-
-              {selectedCase.description && (
-                <div>
-                  <div className="muted" style={{ fontSize: 12, marginBottom: 4 }}>Description</div>
-                  <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{selectedCase.description}</p>
-                </div>
-              )}
-            </div>
-
-            {selectedCase.client && (
-              <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: 16, marginTop: 16 }}>
-                <button
-                  className="btn"
-                  onClick={() => setShowDocuments(true)}
-                  style={{ width: '100%' }}
-                >
-                  📄 View Client Documents
-                </button>
-              </div>
-            )}
+      {/* Quick Add Client Modal */}
+      <SimpleModal open={showClientModal} title="Add New Client" onClose={() => { setShowClientModal(false); setNewClient({ name: '', email: '', phone: '' }) }}>
+        <form onSubmit={handleAddClient} style={{ display: 'grid', gap: 12 }}>
+          <input
+            placeholder="Name"
+            required
+            value={newClient.name}
+            onChange={e => setNewClient({ ...newClient, name: e.target.value })}
+          />
+          <input
+            placeholder="Email"
+            type="email"
+            required
+            value={newClient.email}
+            onChange={e => setNewClient({ ...newClient, email: e.target.value })}
+          />
+          <input
+            placeholder="Phone"
+            value={newClient.phone}
+            onChange={e => setNewClient({ ...newClient, phone: e.target.value })}
+          />
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <button type="button" className="btn ghost" onClick={() => { setShowClientModal(false); setNewClient({ name: '', email: '', phone: '' }) }}>Cancel</button>
+            <button type="submit">Add Client</button>
           </div>
-        )}
+        </form>
       </SimpleModal>
-
-      {/* Document Viewer Modal */}
-      <DocumentViewer
-        open={showDocuments && !!selectedCase?.client}
-        clientId={selectedCase?.client?._id}
-        onClose={() => setShowDocuments(false)}
-      />
     </div>
   )
 }

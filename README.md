@@ -32,6 +32,7 @@ A modern, full-stack web application for managing legal practice operations incl
 - Create and track tasks with due dates
 - Edit and delete functionality
 - Dashboard widgets for upcoming items
+- **🔔 Automated notifications** for hearings happening tomorrow
 
 ### 📄 Document Management
 - Upload client documents (PDF, DOC, DOCX, images)

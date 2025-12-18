@@ -1,25 +1,18 @@
 import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import StatusBadge from '../components/StatusBadge'
 
 export default function Dashboard() {
   const [summary, setSummary] = useState(null)
+  const navigate = useNavigate()
 
   async function load() {
     try {
       const res = await api.get('/dashboard/summary')
       setSummary(res.data)
     } catch (err) {
-      setSummary({
-        activeCases: 0,
-        totalClients: 0,
-        upcomingCount: 0,
-        upcomingHearings: [],
-        overdueTasks: 0,
-        recentCases: [],
-        newClientsThisMonth: 0,
-        newCasesThisMonth: 0
-      })
+      setSummary({ activeCases: 0, totalClients: 0, upcomingCount: 0, upcomingHearings: [], overdueTasks: 0, recentCases: [] })
     }
   }
 
@@ -42,7 +35,7 @@ export default function Dashboard() {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 20, marginBottom: 32 }}>
-        <div className="metric-card blue">
+        <div className="metric-card blue" onClick={() => navigate('/cases')} style={{ cursor: 'pointer' }}>
           <div className="metric-header">
             <div className="metric-title">Active Cases</div>
             <div className="metric-icon">📋</div>
@@ -51,7 +44,7 @@ export default function Dashboard() {
           <div className="metric-subtitle">{(summary.activeCases > 0) ? `${summary.recentCases?.length || 0} recent` : 'No active cases'}</div>
         </div>
 
-        <div className="metric-card green">
+        <div className="metric-card green" onClick={() => navigate('/clients')} style={{ cursor: 'pointer' }}>
           <div className="metric-header">
             <div className="metric-title">Total Clients</div>
             <div className="metric-icon">👥</div>
@@ -60,7 +53,7 @@ export default function Dashboard() {
           <div className="metric-subtitle">Registered clients</div>
         </div>
 
-        <div className="metric-card purple">
+        <div className="metric-card purple" onClick={() => navigate('/hearings')} style={{ cursor: 'pointer' }}>
           <div className="metric-header">
             <div className="metric-title">Upcoming Hearings</div>
             <div className="metric-icon">📅</div>
@@ -69,7 +62,7 @@ export default function Dashboard() {
           <div className="metric-subtitle">Next 30 days</div>
         </div>
 
-        <div className="metric-card orange">
+        <div className="metric-card orange" onClick={() => navigate('/tasks')} style={{ cursor: 'pointer' }}>
           <div className="metric-header">
             <div className="metric-title">Overdue Tasks</div>
             <div className="metric-icon">⚠️</div>

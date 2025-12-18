@@ -1,5 +1,6 @@
 import React from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import NotificationBell from './NotificationBell'
 
 export default function Layout({ children }) {
   const user = JSON.parse(localStorage.getItem('user') || 'null')
@@ -63,6 +64,7 @@ export default function Layout({ children }) {
             <input placeholder="Search cases, clients..." />
           </div>
           <div className="topbar-right">
+            <NotificationBell />
             <div className="user-profile">
               <div className="user-avatar">
                 {user?.name?.charAt(0).toUpperCase() || 'G'}

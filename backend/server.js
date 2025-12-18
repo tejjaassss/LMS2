@@ -11,6 +11,8 @@ import tasksRouter from './routes/tasks.js';
 import hearingsRouter from './routes/hearings.js';
 import documentsRouter from './routes/documents.js';
 import insightsRouter from './routes/insights.js';
+import notificationsRouter from './routes/notifications.js';
+import { initNotificationService } from './services/notificationService.js';
 
 dotenv.config();
 
@@ -37,7 +39,12 @@ app.use('/api/tasks', tasksRouter);
 app.use('/api/hearings', hearingsRouter);
 app.use('/api/documents', documentsRouter);
 app.use('/api/insights', insightsRouter);
+app.use('/api/notifications', notificationsRouter);
 
 app.get('/', (req, res) => res.send('Lawyer Management API running'));
 
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  // Initialize notification service
+  initNotificationService();
+});
